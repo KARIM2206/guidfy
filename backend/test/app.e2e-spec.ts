@@ -1,0 +1,70 @@
+import { jest } from '@jest/globals';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { Test, TestingModule } from '@nestjs/testing';
+import request from 'supertest';
+import { AppModule } from '../src/app.module';
+import { PrismaService } from '../src/common/database/prisma.service';
+import { configureApp } from '../src/app.setup';
+
+describe('Core App, Health & Swagger (e2e)', () => {
+  let app: NestExpressApplication;
+
+  beforeAll(async () => {
+    const prismaMock = {
+      isHealthy: jest.fn().mockResolvedValue(true),
+      $connect: jest.fn(),
+      $disconnect: jest.fn(),
+    };
+
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    })
+      .overrideProvider(PrismaService)
+      .useValue(prismaMock)
+      .compile();
+
+    app = moduleFixture.createNestApplication<NestExpressApplication>();
+    await configureApp(app);
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('GET /api/health returns wrapped healthy response', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200);
+
+    expect(res.body.success).toBe(true);
+    expect(res.body.data).toMatchObject({
+      status: 'ok',
+      service: 'guidfy-backend-nest',
+      database: 'connected',
+    });
+  });
+
+  it('GET /api/docs-json serves valid OpenAPI 3.0 Swagger schema', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/docs-json')
+      .expect(200);
+
+    expect(res.body.openapi).toMatch(/^3\./);
+    expect(res.body.info.title).toBe('Guidfy API — Modular Monolith');
+    expect(res.body.paths['/api/health']).toBeDefined();
+    expect(res.body.components.securitySchemes['JWT-auth']).toBeDefined();
+  });
+
+  it('returns standardized error envelope on unknown routes', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/does-not-exist')
+      .expect(404);
+
+    expect(res.body).toMatchObject({
+      success: false,
+      statusCode: 404,
+      path: '/api/does-not-exist',
+    });
+  });
+});
