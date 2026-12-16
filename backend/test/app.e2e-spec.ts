@@ -69,7 +69,23 @@ describe('Core App, Health & Swagger (e2e)', () => {
     expect(res.body.paths['/api/reports']).toBeDefined();
     expect(res.body.paths['/api/chat']).toBeDefined();
     expect(res.body.paths['/api/notifications']).toBeDefined();
+    expect(res.body.paths['/api/recommendations/learning-path']).toBeDefined();
+    expect(res.body.paths['/api/feedback/job']).toBeDefined();
+    expect(res.body.paths['/api/career-report']).toBeDefined();
+    expect(res.body.paths['/api/super-admin/ai-training/status']).toBeDefined();
+    expect(res.body.paths['/api/n8n/jobs/import']).toBeDefined();
     expect(res.body.components.securitySchemes['JWT-auth']).toBeDefined();
+    expect(res.body.components.securitySchemes['internal-token']).toBeDefined();
+  });
+
+  it('POST /api/n8n/jobs/import rejects missing internal token with 401', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/n8n/jobs/import')
+      .send({})
+      .expect(401);
+
+    expect(res.body.success).toBe(false);
+    expect(res.body.statusCode).toBe(401);
   });
 
   it('GET /api/auth/me rejects unauthenticated requests with 401', async () => {

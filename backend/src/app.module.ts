@@ -7,6 +7,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { AiIntegrationModule } from './modules/ai-integration/ai-integration.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CommunicationModule } from './modules/communication/communication.module';
 import { CommunityModule } from './modules/community/community.module';
@@ -31,6 +32,7 @@ import { UsersModule } from './modules/users/users.module';
     JobsModule,
     CommunityModule,
     CommunicationModule,
+    AiIntegrationModule,
   ],
   providers: [
     {
