@@ -8,6 +8,7 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { AuthModule } from './modules/auth/auth.module';
+import { CommunicationModule } from './modules/communication/communication.module';
 import { CommunityModule } from './modules/community/community.module';
 import { HealthModule } from './modules/health/health.module';
 import { JobsModule } from './modules/jobs/jobs.module';
@@ -29,6 +30,7 @@ import { UsersModule } from './modules/users/users.module';
     LearningModule,
     JobsModule,
     CommunityModule,
+    CommunicationModule,
   ],
   providers: [
     {
