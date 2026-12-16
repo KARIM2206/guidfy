@@ -9,10 +9,18 @@ import { setupSwagger } from './swagger';
 
 export async function configureApp(app: NestExpressApplication): Promise<void> {
   const configService = app.get(ConfigService);
-  const allowedOrigins = configService.get<string[]>('allowedOrigins') || [
+  const port = configService.get<number>('port') || 8000;
+  const configuredOrigins = configService.get<string[]>('allowedOrigins') || [
     'http://localhost:3000',
     'http://localhost:5000',
   ];
+  const allowedOrigins = Array.from(
+    new Set([
+      ...configuredOrigins,
+      `http://localhost:${port}`,
+      `http://127.0.0.1:${port}`,
+    ]),
+  );
 
   app.use(
     helmet({
