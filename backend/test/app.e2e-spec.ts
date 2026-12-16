@@ -53,7 +53,19 @@ describe('Core App, Health & Swagger (e2e)', () => {
     expect(res.body.openapi).toMatch(/^3\./);
     expect(res.body.info.title).toBe('Guidfy API — Modular Monolith');
     expect(res.body.paths['/api/health']).toBeDefined();
+    expect(res.body.paths['/api/auth/login']).toBeDefined();
+    expect(res.body.paths['/api/auth/register']).toBeDefined();
+    expect(res.body.paths['/api/users/profile']).toBeDefined();
     expect(res.body.components.securitySchemes['JWT-auth']).toBeDefined();
+  });
+
+  it('GET /api/auth/me rejects unauthenticated requests with 401', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/auth/me')
+      .expect(401);
+
+    expect(res.body.success).toBe(false);
+    expect(res.body.statusCode).toBe(401);
   });
 
   it('returns standardized error envelope on unknown routes', async () => {
