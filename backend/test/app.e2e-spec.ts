@@ -64,6 +64,9 @@ describe('Core App, Health & Swagger (e2e)', () => {
     expect(res.body.paths['/api/admin/projects']).toBeDefined();
     expect(res.body.paths['/api/student/dashboard']).toBeDefined();
     expect(res.body.paths['/api/admin/jobs']).toBeDefined();
+    expect(res.body.paths['/api/communities']).toBeDefined();
+    expect(res.body.paths['/api/posts']).toBeDefined();
+    expect(res.body.paths['/api/reports']).toBeDefined();
     expect(res.body.components.securitySchemes['JWT-auth']).toBeDefined();
   });
 
